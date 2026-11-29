@@ -298,9 +298,9 @@ async function computeMotionDelta(browser, imgBuffers, mime = "image/jpeg") {
 }
 
 export const SAFE_PRESETS = {
-  "social-strict": { top: 0.125, right: 0.14, bottom: 0.22, left: 0.06 },
-  shorts: { top: 0.1, right: 0.11, bottom: 0.18, left: 0.055 },
-  clean: { top: 0.08, right: 0.06, bottom: 0.08, left: 0.06 }
+  "social-strict": { top: 0.125, right: 0.14, bottom: 0.23, left: 0.115 },
+  shorts: { top: 0.11, right: 0.12, bottom: 0.2, left: 0.1 },
+  clean: { top: 0.08, right: 0.07, bottom: 0.1, left: 0.07 }
 };
 
 export function resolveSafeArea(width, height, brief) {
@@ -321,10 +321,12 @@ export function resolveSafeArea(width, height, brief) {
 function buildSocialHudSvg(thumbW, thumbH, sb, sx, sy, preset) {
   if (preset !== "social-strict" && preset !== "shorts") return "";
   const topH = (sb.top * sy).toFixed(1);
+  const leftW = (sb.left * sx).toFixed(1);
   const rightX = (sb.right * sx).toFixed(1);
   const rightW = Math.max(0, thumbW - sb.right * sx).toFixed(1);
   const botY = (sb.bottom * sy).toFixed(1);
   const botH = Math.max(0, thumbH - sb.bottom * sy).toFixed(1);
+  const midH = Math.max(0, sb.bottom * sy - sb.top * sy).toFixed(1);
   const railCx = (sb.right * sx + (thumbW - sb.right * sx) * 0.52).toFixed(1);
   const iconR = Math.max(3.5, Math.min(6, (thumbW - sb.right * sx) * 0.22)).toFixed(1);
   const iconYs = [0.54, 0.62, 0.70, 0.78].map((f) => (thumbH * f).toFixed(1));
@@ -338,7 +340,8 @@ function buildSocialHudSvg(thumbW, thumbH, sb, sx, sy, preset) {
   const capY2 = (sb.bottom * sy + Math.max(13, (thumbH - sb.bottom * sy) * 0.42)).toFixed(1);
   return `
     <rect x="0" y="0" width="${thumbW}" height="${topH}" fill="rgba(255,159,10,0.08)"/>
-    <rect x="${rightX}" y="${topH}" width="${rightW}" height="${Math.max(0, sb.bottom * sy - sb.top * sy).toFixed(1)}" fill="rgba(255,159,10,0.09)"/>
+    <rect x="0" y="${topH}" width="${leftW}" height="${midH}" fill="rgba(255,159,10,0.08)"/>
+    <rect x="${rightX}" y="${topH}" width="${rightW}" height="${midH}" fill="rgba(255,159,10,0.09)"/>
     <rect x="0" y="${botY}" width="${thumbW}" height="${botH}" fill="rgba(255,159,10,0.11)"/>
     ${circles}
     <rect x="${capX}" y="${capY1}" width="${capW1}" height="4" rx="2" fill="rgba(255,255,255,0.22)"/>
@@ -351,15 +354,15 @@ function buildSocialHudSvg(thumbW, thumbH, sb, sx, sy, preset) {
  */
 export async function measureShotDom(browser, width, height, safeArea = null) {
   const fallbackTop = safeArea?.top ?? Math.round(height * 0.08);
-  const fallbackRight = safeArea?.right ?? Math.round(width * 0.06);
-  const fallbackBottom = safeArea?.bottom ?? Math.round(height * 0.08);
-  const fallbackLeft = safeArea?.left ?? Math.round(width * 0.06);
+  const fallbackRight = safeArea?.right ?? Math.round(width * 0.07);
+  const fallbackBottom = safeArea?.bottom ?? Math.round(height * 0.1);
+  const fallbackLeft = safeArea?.left ?? Math.round(width * 0.07);
   return browser.evalJS(`(() => {
     const rootStyle = getComputedStyle(document.documentElement);
-    const safeTop = parseFloat(rootStyle.getPropertyValue('--safe-top')) || ${fallbackTop};
-    const safeRight = parseFloat(rootStyle.getPropertyValue('--safe-right')) || ${fallbackRight};
-    const safeBottom = parseFloat(rootStyle.getPropertyValue('--safe-bottom')) || ${fallbackBottom};
-    const safeLeft = parseFloat(rootStyle.getPropertyValue('--safe-left')) || ${fallbackLeft};
+    const safeTop = Math.max(parseFloat(rootStyle.getPropertyValue('--safe-top')) || 0, ${fallbackTop});
+    const safeRight = Math.max(parseFloat(rootStyle.getPropertyValue('--safe-right')) || 0, ${fallbackRight});
+    const safeBottom = Math.max(parseFloat(rootStyle.getPropertyValue('--safe-bottom')) || 0, ${fallbackBottom});
+    const safeLeft = Math.max(parseFloat(rootStyle.getPropertyValue('--safe-left')) || 0, ${fallbackLeft});
 
     const safeBox = {
       left: safeLeft,
@@ -441,19 +444,25 @@ export async function measureShotDom(browser, width, height, safeArea = null) {
           box.violation = true;
           viewportClips.push({ label, rect: { x: box.x, y: box.y, w: box.w, h: box.h } });
         }
-        const isHeadline =
+        const fontSizePx = parseFloat(style.fontSize) || 0;
+        const clsStr = typeof el.className === 'string' ? el.className : (el.className && el.className.baseVal ? el.className.baseVal : '');
+        const isCaptionEl = /\b(caption|subtitle|sub-line|cue)\b/i.test((el.id || '') + ' ' + clsStr);
+        const isReadableText =
           hasDirectText &&
           effOp >= 0.45 &&
-          (/^H[1-3]$/.test(el.tagName) || parseFloat(style.fontSize) >= 36 || (isSvgText && rect.height >= 42));
-        const outsideSafe =
-          (isFocal || isHeadline) &&
-          (rect.left < safeBox.left - 8 ||
-            rect.top < safeBox.top - 8 ||
-            rect.right > safeBox.right + 8 ||
-            rect.bottom > safeBox.bottom + 8);
+          (isCaptionEl ||
+            /^H[1-4]$/.test(el.tagName) ||
+            fontSizePx >= 20 ||
+            (isSvgText && rect.height >= 24));
+        const edges = [];
+        if (rect.left < safeBox.left - 4) edges.push('left:' + Math.round(rect.left) + '<' + Math.round(safeBox.left));
+        if (rect.top < safeBox.top - 4) edges.push('top:' + Math.round(rect.top) + '<' + Math.round(safeBox.top));
+        if (rect.right > safeBox.right + 4) edges.push('right:' + Math.round(rect.right) + '>' + Math.round(safeBox.right));
+        if (rect.bottom > safeBox.bottom + 4) edges.push('bottom:' + Math.round(rect.bottom) + '>' + Math.round(safeBox.bottom));
+        const outsideSafe = (isFocal || isReadableText) && edges.length > 0;
         if (outsideSafe) {
           box.violation = true;
-          safeViolations.push({ label, rect: { x: box.x, y: box.y, w: box.w, h: box.h } });
+          safeViolations.push({ label, edges, rect: { x: box.x, y: box.y, w: box.w, h: box.h } });
         }
       }
 

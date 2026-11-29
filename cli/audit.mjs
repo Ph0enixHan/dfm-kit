@@ -11,13 +11,101 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { parseEnergyValue } from "./board.mjs";
+import { parseEnergyValue, resolveSafeArea } from "./board.mjs";
 import { detectEngine } from "./adapters/index.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const RUBRIC_PATH = path.resolve(__dirname, "..", "spec", "rubric.json");
 
 const TAILWIND_CLICHE_HEXES = ["#3b82f6", "#f97316", "#ef4444", "#22c55e", "#a855f7"];
+
+function inspectVttCaptions(absProject, width, height, safePreset) {
+  const issues = [];
+  const vttRelPaths = new Set();
+
+  for (const hostName of ["film.html", "index.html"]) {
+    const hostPath = path.join(absProject, hostName);
+    if (!fs.existsSync(hostPath)) continue;
+    const html = fs.readFileSync(hostPath, "utf8");
+    for (const m of html.matchAll(/<track\b[^>]*\bsrc=["']([^"']+\.vtt)["']/gi)) {
+      vttRelPaths.add(m[1]);
+    }
+  }
+
+  if (!vttRelPaths.size) return issues;
+
+  const isVertical = height > width;
+  const preset = safePreset || (isVertical ? "social-strict" : "clean");
+  const cfg =
+    preset === "social-strict"
+      ? { maxBottom: 80, recVx: "48.5%", recVy: "76%", recW: "74%", maxW: 86, minLeft: 8 }
+      : preset === "shorts"
+        ? { maxBottom: 82, recVx: "49%", recVy: "79%", recW: "78%", maxW: 88, minLeft: 7 }
+        : { maxBottom: 90, recVx: "50%", recVy: "88%", recW: "84%", maxW: 94, minLeft: 3 };
+
+  for (const relVtt of vttRelPaths) {
+    const absVtt = path.resolve(absProject, relVtt);
+    if (!fs.existsSync(absVtt)) continue;
+    const raw = fs.readFileSync(absVtt, "utf8").replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+    const blocks = raw.split(/\n{2,}/).map((b) => b.trim()).filter(Boolean);
+    const regionBlocks = blocks.filter((b) => /^REGION(?:\s|$)/.test(b));
+
+    if (regionBlocks.length) {
+      for (const rb of regionBlocks) {
+        const wMatch = rb.match(/\bwidth\s*:\s*([0-9.]+)%/i);
+        const linesMatch = rb.match(/\blines\s*:\s*(\d+)/i);
+        const raMatch = rb.match(/\bregionanchor\s*:\s*([0-9.]+)%\s*,\s*([0-9.]+)%/i);
+        const vaMatch = rb.match(/\bviewportanchor\s*:\s*([0-9.]+)%\s*,\s*([0-9.]+)%/i);
+        const regW = wMatch ? Number(wMatch[1]) : 100;
+        const lines = linesMatch ? Number(linesMatch[1]) : 3;
+        const rx = raMatch ? Number(raMatch[1]) : 0;
+        const ry = raMatch ? Number(raMatch[2]) : 100;
+        const vx = vaMatch ? Number(vaMatch[1]) : 0;
+        const vy = vaMatch ? Number(vaMatch[2]) : 100;
+
+        const heightPct = lines * 6.25;
+        const topPct = vy - (ry / 100) * heightPct;
+        const bottomPct = topPct + heightPct;
+        const leftPct = vx - (rx / 100) * regW;
+
+        if (bottomPct > cfg.maxBottom) {
+          issues.push({
+            rule: "Q15",
+            level: "Fix",
+            msg: `${relVtt}: caption REGION sits too low (bottom at ${bottomPct.toFixed(1)}%, only ${(100 - bottomPct).toFixed(1)}% from bottom edge — ${preset === "clean" ? "too close to bottom edge / player controls" : "overlaps mobile bottom HUD"}) — raise REGION viewportanchor to "${cfg.recVx},${cfg.recVy}" (<= ${cfg.maxBottom}%) and width to "${cfg.recW}"`
+          });
+        }
+        if (regW > cfg.maxW || leftPct < cfg.minLeft) {
+          issues.push({
+            rule: "Q15",
+            level: "Fix",
+            msg: `${relVtt}: caption REGION is too wide or close to side edges (width:${regW}%, left:${leftPct.toFixed(1)}%) — set REGION width:${cfg.recW} and viewportanchor:${cfg.recVx},${cfg.recVy} for balanced left/right safe padding`
+          });
+        }
+      }
+    } else {
+      const cueLineMatches = [...raw.matchAll(/-->[^\n]*\bline\s*:\s*([0-9.]+)%/gi)];
+      if (!cueLineMatches.length) {
+        issues.push({
+          rule: "Q15",
+          level: "Fix",
+          msg: `${relVtt}: no WebVTT REGION or explicit cue line:% set (defaults to bottom ~4% = 96%, too low) — add a REGION block with width:${cfg.recW}, regionanchor:50%,100%, viewportanchor:${cfg.recVx},${cfg.recVy}`
+        });
+      } else {
+        const maxCueLine = Math.max(...cueLineMatches.map((m) => Number(m[1])));
+        if (maxCueLine > cfg.maxBottom) {
+          issues.push({
+            rule: "Q15",
+            level: "Fix",
+            msg: `${relVtt}: cue line:${maxCueLine}% sits too low (max ${cfg.maxBottom}% for ${preset}) — raise caption placement to <= ${cfg.recVy}`
+          });
+        }
+      }
+    }
+  }
+
+  return issues;
+}
 
 function collectLinkedLocalScripts(htmlSrc, baseDir) {
   let jsBundle = "";
@@ -712,6 +800,15 @@ export function runAudit(projectDir, { engine = null } = {}) {
       }
     }
   }
+  // Audit mounted WebVTT caption track positioning against platform safe zones (OpenFilm & HyperFrames)
+  const auditWidth = board?.width || brief?.format?.width || 1920;
+  const auditHeight = board?.height || brief?.format?.height || 1080;
+  const auditSafePreset = resolveSafeArea(auditWidth, auditHeight, brief).preset;
+  for (const vttIss of inspectVttCaptions(absProject, auditWidth, auditHeight, auditSafePreset)) {
+    if (!codeIssuesByRule.has(vttIss.rule)) codeIssuesByRule.set(vttIss.rule, []);
+    codeIssuesByRule.get(vttIss.rule).push(vttIss.msg);
+  }
+
   const filmHtmlPath = path.join(absProject, "film.html");
 
   const results = [];
@@ -944,15 +1041,20 @@ export function runAudit(projectDir, { engine = null } = {}) {
           const vio = [];
           for (const s of board.shots) {
             for (const c of s.dom.viewportClips) vio.push(`${s.id} "${c.label}" clipped by viewport`);
-            for (const v of s.dom.safeViolations) vio.push(`${s.id} focal "${v.label}" outside safe zone`);
+            for (const v of s.dom.safeViolations) {
+              const edgeDetail = v.edges?.length ? ` (${v.edges.join(", ")})` : "";
+              vio.push(`${s.id} "${v.label}" outside safe zone${edgeDetail}`);
+            }
           }
           if (vio.length) {
             status = "Blocker";
             notes.push(...vio.slice(0, 8));
+          } else if (!notes.length) {
+            notes.push("0 viewport clips, 0 safe-zone violations, caption placement verified (see review-board*.png)");
           } else {
-            notes.push("0 viewport clips, 0 focal safe-zone violations (see review-board.png)");
+            notes.push("DOM: 0 viewport clips, 0 focal safe-zone violations");
           }
-        } else {
+        } else if (!notes.length) {
           status = "Review";
           notes.push("Run dfm check first");
         }

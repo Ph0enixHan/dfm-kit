@@ -104,12 +104,12 @@ export function bindWorldCameraToGsap(tl, worldEl, worldCam, duration, applyOpts
 }
 
 const SAFE_PRESET_RATIOS = {
-  "social-strict": { top: 0.125, right: 0.14, bottom: 0.22, left: 0.06 },
-  shorts: { top: 0.1, right: 0.11, bottom: 0.18, left: 0.055 },
-  clean: { top: 0.08, right: 0.06, bottom: 0.08, left: 0.06 }
+  "social-strict": { top: 0.125, right: 0.14, bottom: 0.23, left: 0.115, captionBottom: 0.24 },
+  shorts: { top: 0.11, right: 0.12, bottom: 0.2, left: 0.1, captionBottom: 0.21 },
+  clean: { top: 0.08, right: 0.07, bottom: 0.1, left: 0.07, captionBottom: 0.12 }
 };
 
-/** Compute platform safe-zone insets in pixels for positioning primary copy cleanly. */
+/** Compute platform safe-zone insets & raised caption clearance in pixels for positioning primary copy cleanly. */
 export function safeAreaInsets(width = 1080, height = 1920, preset = null) {
   const resolved =
     preset && SAFE_PRESET_RATIOS[preset] ? preset : height > width ? "social-strict" : "clean";
@@ -118,12 +118,14 @@ export function safeAreaInsets(width = 1080, height = 1920, preset = null) {
   const right = Math.round(width * r.right);
   const bottom = Math.round(height * r.bottom);
   const left = Math.round(width * r.left);
+  const captionBottom = Math.round(height * r.captionBottom);
   return {
     preset: resolved,
     top,
     right,
     bottom,
     left,
+    captionBottom,
     safeWidth: width - left - right,
     safeHeight: height - top - bottom
   };

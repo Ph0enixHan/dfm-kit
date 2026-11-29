@@ -48,7 +48,7 @@ Copy `dfm-remotion.js`, `dfm-time.js`, `dfm-motion.js`, `dfm-remotion.d.ts` (and
 - **`clipRevealStyle(p, { dir, distance, fade })`** -> `{ clipPath, transform, opacity }`
 - **`maskSlideStyle(p, { dir, percent })`** -> `{ transform, opacity }`
 - **`staggerProgress(i, t, { start, itemDur, step })`** -> `[0, 1]`
-- **`safeAreaBox(width, height, "social-strict" | "shorts" | "clean")`** -> `{ top, right, bottom, left, safeWidth, safeHeight, style }`
+- **`safeAreaBox(width, height, "social-strict" | "shorts" | "clean")`** -> `{ top, right, bottom, left, captionBottom, safeWidth, safeHeight, style, captionStyle }`
 
 ### B. Deterministic Timing, Easing & Cinema Optical Lens Kit (`./dfm/dfm-remotion`)
 - **Timing & Motion**: `seg(t, start, end, easeFn)`, `ease.{expoOut, expoIn, expoInOut, cubicOut, cubicIn, cubicInOut, backOut, quartOut, quadOut, whipIn}`, `clamp`, `clamp01`, `lerp`, `hash`, `lerpColor`
@@ -86,12 +86,14 @@ Copy `dfm-remotion.js`, `dfm-time.js`, `dfm-motion.js`, `dfm-remotion.d.ts` (and
    - **Break the 3-band poster formula**: Never repeat "top-left title + centered illustration + bottom-left caption" across consecutive beats. Alternate visual architectures dramatically (full-bleed oversized type -> macro detail plunge -> split 2-column comparison -> off-center crop with overlaid callout -> wide architectural resolve). Keep un-narrated beats tight (1.5–3.2s; avoid >6s near-static holds).
 4. **Truth to Medium & Authentic Assets**: Keep 2D/3D planes crisp, matte, and architectural (no `conic-gradient` faux metal, no thick 0-blur offset `box-shadow`, no glossy diagonal white plastic glare). Use real tactile textures in `public/` or real photography (`<Img src={staticFile(...)} />`) when realism or tactility serves the story.
 5. **Pure Cinema Frame & Non-Blank Openings**: Omit corner page counters, numbered section eyebrows, and slide headers/footers. Every beat must show a visible subject from its opening frame (no solid blank white/black openings).
-6. **Full-Bleed Frame + Safe-Zone Text Discipline (`format.safePreset`)**:
-   - **`social-strict` (default 9:16 — TikTok / Reels / Douyin / Xiaohongshu)**: `top 12.5% (240px)`, `right 14% (150px)`, `bottom 22% (420px)`, `left 6% (65px)`.
-   - **`shorts` (YouTube Shorts)**: `top 10%`, `right 11%`, `bottom 18%`, `left 5.5%`.
-   - **`clean` (default 16:9 / portfolio)**: `top 8%`, `right 6%`, `bottom 8%`, `left 6%`.
-   - Use `safeAreaBox(width, height, preset)` to position **primary headlines and key copy** strictly inside the safe box — **never clip `#world` or visual art inside a safe-zone `<clipPath>` / `overflow: hidden` box**. Backgrounds, textures, illustrations, and camera travel must bleed 100% edge-to-edge across the full frame (`data-bleed="true"`).
-7. **Single-Track Captions**: If mounting a caption track / `.vtt`, never duplicate verbatim spoken sentences inside the scene graphics.
+6. **Full-Bleed Frame + Balanced Safe-Zone Text Discipline (`format.safePreset`)**:
+   - **`social-strict` (default 9:16 — TikTok / Reels / Douyin / Xiaohongshu)**: `top 12.5% (240px)`, `right 14% (151px)`, `bottom 23% (442px)`, `left 11.5% (124px — generous left padding; never hug the left edge!)` -> safe box `x: 124–929, y: 240–1478` on `1080×1920`.
+   - **`shorts` (YouTube Shorts)**: `top 11% (211px)`, `right 12% (130px)`, `bottom 20% (384px)`, `left 10% (108px)`.
+   - **`clean` (default 16:9 / portfolio)**: `top 8% (86px)`, `right 7% (134px)`, `bottom 10% (108px)`, `left 7% (134px)` on `1920×1080`.
+   - Use `safeAreaBox(width, height, preset)` to keep **all readable text, headlines, badges, and key copy (`>=20px`)** strictly inside the safe box — **never clip `#world` or visual art inside a safe-zone `<clipPath>` / `overflow: hidden` box**. Backgrounds, textures, illustrations, and camera travel must bleed 100% edge-to-edge across the full frame (`data-bleed="true"`).
+7. **Single-Track Captions & Raised Subtitle Placement**:
+   - Never duplicate verbatim spoken sentences inside the scene graphics when rendering captions.
+   - Position any subtitle/caption layer with `safe.captionStyle` (`bottom: safe.captionBottom` — **24% / 461px** from bottom on 9:16 `social-strict`, **21%** on `shorts`, **12% / 130px** on 16:9 `clean`, with `left: safe.left` & `right: safe.right`) so captions sit cleanly above mobile HUD / player controls instead of hugging the bottom edge.
 
 ---
 

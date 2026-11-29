@@ -50,7 +50,7 @@ Copy `dfm-hyperframes.js`, `dfm-time.js`, `dfm-motion.js`, `dfm-lens.js`, and `d
   - `const tl = gsap.timeline({ paused: true });`
   - `bindWorldCameraToGsap(tl, worldEl, worldCam, duration, { velocityBlur: 0.0022, maxBlur: 5.5 });`
   - `window.__timelines["main"] = tl;`
-- **`safeAreaInsets(width, height, "social-strict" | "shorts" | "clean")`** -> `{ top, right, bottom, left, safeWidth, safeHeight }`
+- **`safeAreaInsets(width, height, "social-strict" | "shorts" | "clean")`** -> `{ top, right, bottom, left, captionBottom, safeWidth, safeHeight }`
 
 ### B. `./assets/dfm/dfm-lens.js` — 13-API Cinema Optical Lens & Camera Rig
 - `import { lens } from './assets/dfm/dfm-lens.js';` (**use purposefully for narrative punctuation, never stack gratuitously**)
@@ -83,11 +83,12 @@ Copy `dfm-hyperframes.js`, `dfm-time.js`, `dfm-motion.js`, `dfm-lens.js`, and `d
    - **Break the 3-band poster formula**: Never repeat "top-left title + centered graphic + bottom-left caption" across beats. Keep un-narrated beats tight (1.5–3.2s; avoid >6s near-static holds).
 4. **Truth to Medium & Authentic Assets**: Keep 2D/3D planes crisp, matte, and architectural (no `conic-gradient` faux metal, no thick 0-blur offset `box-shadow`, no glossy diagonal white plastic glare). Match real tactile textures to your ground polarity at visible tactility (`0.16–0.45`, never `<0.10`), and use real raster photography/footage in `assets/` when realism serves the story.
 5. **Pure Cinema Frame & Non-Blank Openings**: Omit corner page counters, numbered section eyebrows, and slide headers/footers. Every beat must show a visible subject from its opening frame.
-6. **Full-Bleed Frame + Safe-Zone Text Discipline (`format.safePreset`)**:
-   - **`social-strict` (default 9:16 — TikTok / Reels / Douyin / Xiaohongshu)**: `top 12.5% (240px)`, `right 14% (150px)`, `bottom 22% (420px)`, `left 6% (65px)`.
-   - **`shorts` (YouTube Shorts)**: `top 10%`, `right 11%`, `bottom 18%`, `left 5.5%`.
-   - **`clean` (default 16:9)**: `top 8%`, `right 6%`, `bottom 8%`, `left 6%`.
-   - Keep **primary headlines and key copy** strictly inside the safe zone — **never wrap `#world` inside a safe-zone `<clipPath>` / `overflow: hidden` picture frame**. Backgrounds, textures, and camera travel must bleed 100% edge-to-edge (`data-bleed="true"`).
+6. **Full-Bleed Frame + Balanced Safe-Zone Text & Raised Subtitle Discipline (`format.safePreset`)**:
+   - **`social-strict` (default 9:16 — TikTok / Reels / Douyin / Xiaohongshu)**: `top 12.5% (240px)`, `right 14% (151px)`, `bottom 23% (442px)`, `left 11.5% (124px — generous left padding; never hug the left edge!)` -> safe box `x: 124–929, y: 240–1478` on `1080×1920`.
+   - **`shorts` (YouTube Shorts)**: `top 11% (211px)`, `right 12% (130px)`, `bottom 20% (384px)`, `left 10% (108px)`.
+   - **`clean` (default 16:9)**: `top 8% (86px)`, `right 7% (134px)`, `bottom 10% (108px)`, `left 7% (134px)` on `1920×1080`.
+   - Keep **all readable text, headlines, badges, and key copy (`>=20px`)** strictly inside the safe zone — **never wrap `#world` inside a safe-zone `<clipPath>` / `overflow: hidden` picture frame**. Backgrounds, textures, and camera travel must bleed 100% edge-to-edge (`data-bleed="true"`).
+   - **Raised Subtitles / Captions**: Place any caption overlay at `bottom: safe.captionBottom` (**24% / 461px** on 9:16 `social-strict`, **21%** on `shorts`, **12% / 130px** on 16:9 `clean`, constrained to `left: safe.left`, `right: safe.right`), or if using a WebVTT `<track>`, calibrate `REGION` (`width:74%`, `viewportanchor:48.5%,76%` on 9:16 `social-strict`; `width:84%`, `viewportanchor:50%,88%` on 16:9 `clean`). Never let subtitles sit at the bottom 4–6% edge.
 
 ---
 

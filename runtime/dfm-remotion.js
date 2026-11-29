@@ -164,12 +164,12 @@ export function gateWeaveStyle(t, { fps = 24, ampPx = 1.4, ampRot = 0.12, flicke
 }
 
 const SAFE_PRESET_RATIOS = {
-  "social-strict": { top: 0.125, right: 0.14, bottom: 0.22, left: 0.06 },
-  shorts: { top: 0.1, right: 0.11, bottom: 0.18, left: 0.055 },
-  clean: { top: 0.08, right: 0.06, bottom: 0.08, left: 0.06 }
+  "social-strict": { top: 0.125, right: 0.14, bottom: 0.23, left: 0.115, captionBottom: 0.24 },
+  shorts: { top: 0.11, right: 0.12, bottom: 0.2, left: 0.1, captionBottom: 0.21 },
+  clean: { top: 0.08, right: 0.07, bottom: 0.1, left: 0.07, captionBottom: 0.12 }
 };
 
-/** Compute platform safe-zone geometry and a ready-to-use absolute container style. */
+/** Compute platform safe-zone geometry, balanced padding, and ready-to-use container & caption styles. */
 export function safeAreaBox(width = 1080, height = 1920, preset = null) {
   const resolved =
     preset && SAFE_PRESET_RATIOS[preset] ? preset : height > width ? "social-strict" : "clean";
@@ -178,6 +178,7 @@ export function safeAreaBox(width = 1080, height = 1920, preset = null) {
   const right = Math.round(width * r.right);
   const bottom = Math.round(height * r.bottom);
   const left = Math.round(width * r.left);
+  const captionBottom = Math.round(height * r.captionBottom);
   const safeWidth = width - left - right;
   const safeHeight = height - top - bottom;
   return {
@@ -186,6 +187,7 @@ export function safeAreaBox(width = 1080, height = 1920, preset = null) {
     right,
     bottom,
     left,
+    captionBottom,
     safeWidth,
     safeHeight,
     style: {
@@ -194,6 +196,13 @@ export function safeAreaBox(width = 1080, height = 1920, preset = null) {
       top,
       width: safeWidth,
       height: safeHeight
+    },
+    captionStyle: {
+      position: "absolute",
+      left,
+      right,
+      bottom: captionBottom,
+      textAlign: "center"
     }
   };
 }

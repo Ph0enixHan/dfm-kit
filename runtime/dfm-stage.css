@@ -19,10 +19,10 @@
   /* Format & Safe Area (16:9 default: 1920x1080) */
   --dfm-width: 1920px;
   --dfm-height: 1080px;
-  --safe-top: 96px;
-  --safe-right: 120px;
-  --safe-bottom: 96px;
-  --safe-left: 120px;
+  --safe-top: 86px;
+  --safe-right: 134px;
+  --safe-bottom: 108px;
+  --safe-left: 134px;
 
   /* 3D Camera & Perspective */
   --dfm-perspective: 1400px;
@@ -32,13 +32,13 @@
   --dfm-vignette-strength: 0.42;
 }
 
-/* 9:16 Vertical Mobile Preset (1080x1920, balanced Xiaohongshu/Douyin safe area) */
+/* 9:16 Vertical Mobile Preset (1080x1920, balanced Xiaohongshu/Douyin/TikTok safe area) */
 :root[data-aspect="9:16"] {
   --dfm-width: 1080px;
   --dfm-height: 1920px;
   --safe-top: 240px;
-  --safe-right: 140px;
-  --safe-bottom: 380px;
+  --safe-right: 151px;
+  --safe-bottom: 442px;
   --safe-left: 124px;
 }
 

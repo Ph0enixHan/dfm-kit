@@ -111,9 +111,11 @@ export function safeAreaBox(
   right: number;
   bottom: number;
   left: number;
+  captionBottom: number;
   safeWidth: number;
   safeHeight: number;
   style: { position: "absolute"; left: number; top: number; width: number; height: number };
+  captionStyle: { position: "absolute"; left: number; right: number; bottom: number; textAlign: "center" };
 };
 
 export function motionBlurFilterDef(
