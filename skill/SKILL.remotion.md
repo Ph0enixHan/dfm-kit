@@ -7,7 +7,7 @@ description: >-
   and deterministic audio/caption auditing.
 ---
 
-# dfm-kit v1.0 (Remotion) — Style-Agnostic Design-for-Motion Director System
+# dfm-kit v1.1 (Remotion) — Style-Agnostic Design-for-Motion Director System
 
 Local toolkit root: `<DFM_ROOT>` (invoked directly via Node CLI; zero npm dependencies added to your project).
 
@@ -15,9 +15,10 @@ Local toolkit root: `<DFM_ROOT>` (invoked directly via Node CLI; zero npm depend
 > 1. **Craft quality is non-negotiable**: Speed comes from the cached bundle-once CLI toolchain (inlined APIs, sharp paginated review boards, 1–2s `dfm snap`) — never from skipping fonts, ignoring real textures/assets, or repeating one template across beats.
 > 2. **Start immediately — do not browse CLI source code**: All CLI commands, verified Remotion runtime signatures, curated Google Fonts, and available local textures are inlined below.
 > 3. **Voiceover-First & User Asset Inventory**: If the video has spoken narration, lock real audio timing first (`durationInFrames = Math.ceil(audioSeconds * fps)`), keep `<Audio playbackRate={1} />` (never stretch narration with `playbackRate={0.77}`), and inspect user media in `public/` upfront.
-> 4. **Continuous spatial world — zero single-template loops**: Drive all beats inside ONE spatial `#world` via `createWorldCamera` + `worldCameraStyle` (or a persistent morphing canvas/SVG) with genuinely distinct per-beat visual metaphors, scales, and compositions — at least 4 distinct visual architectures across a multi-beat film.
-> 5. **Strict Remotion Determinism**: Derive 100% of motion from `useCurrentFrame()` and `useVideoConfig()` (`const t = frame / fps`). Never use CSS `transition`, CSS `animation` / `@keyframes`, Tailwind `animate-*` / `transition-*`, `requestAnimationFrame`, or `Math.random()`.
-> 6. **Hard Delivery Gate + Polish Pass**: Run `dfm check .` and inspect **every** `dfm-out/review-board*.png` page (auto-paginated at ≤6 beats per page). Resolve every `BLOCKER` and `FIX`, polish the weakest 1–2 beats, and re-verify with `dfm snap . <t1,t2>` / `dfm check .` until `BLOCKER=0` and `FIX=0`.
+> 4. **Storyboard-First, Autonomous Execution (Zero Pause)**: Before writing any `src/*.tsx` scene code on multi-beat films (≥3 beats), ALWAYS write a concise beat-by-beat visual storyboard script to **`storyboard.md`** (continuous world, shot scale, camera choreography, distilled on-screen copy, and physical transition per beat), then **immediately proceed to build and finish the film without stopping to ask the user for confirmation** (only pause if the user explicitly asked to review the storyboard first).
+> 5. **Continuous spatial world — zero single-template loops**: Drive all beats inside ONE spatial `#world` via `createWorldCamera` + `worldCameraStyle` (or a persistent morphing canvas/SVG) with genuinely distinct per-beat visual metaphors, scales, and compositions — at least 4 distinct visual architectures across a multi-beat film.
+> 6. **Strict Remotion Determinism**: Derive 100% of motion from `useCurrentFrame()` and `useVideoConfig()` (`const t = frame / fps`). Never use CSS `transition`, CSS `animation` / `@keyframes`, Tailwind `animate-*` / `transition-*`, `requestAnimationFrame`, or `Math.random()`.
+> 7. **Hard Delivery Gate + Polish Pass**: Run `dfm check .` and inspect **every** `dfm-out/review-board*.png` page (auto-paginated at ≤6 beats per page). Resolve every `BLOCKER` and `FIX`, polish the weakest 1–2 beats, and re-verify with `dfm snap . <t1,t2>` / `dfm check .` until `BLOCKER=0` and `FIX=0`.
 
 ---
 
@@ -97,24 +98,31 @@ Copy `dfm-remotion.js`, `dfm-time.js`, `dfm-motion.js`, `dfm-remotion.d.ts` (and
 
 ---
 
-## 4. Standard 4-Step Remotion Production Loop
+## 4. Standard 5-Step Remotion Production Loop (Storyboard-First, Autonomous Execution)
 
 ### Step 1: Lock Audio Timing + Write Director Brief (`brief.json`)
 - If narrated, measure the real voiceover duration first and set `durationInFrames = Math.ceil(seconds * fps)` in `src/Root.tsx`.
 - Write `brief.json` at the project root declaring `title`, `format: { width, height, aspect, fps, safePreset }`, `remotion: { entry: "src/index.ts", compositionId: "Main" }`, `concept`, `visualWorld`, `colorScript`, and `shots: [{ id, role, shotType, focalPoint, energy, start, duration, heroAt, transitionOut }]` — choreograph a real numeric `energy` arc (10–100, span ≥ 20 across multi-beat films; Q3 flags flat energy curves). Set `"silent": true` only if explicitly requested.
 
-### Step 2: Build the Continuous World (`src/*.tsx`)
+### Step 2: Write Visual Storyboard Script (`storyboard.md`) — Then Build Immediately (Zero Pause)
+- Before writing any `src/*.tsx` scene code, write **`storyboard.md`** in the project root (verified by Q1 on ≥3-beat films):
+  1. **Continuous World & Asset Plan**: 2–3 lines locking the shared 3D stage / hero subject, ground polarity arc, and which real textures (`public/textures/`) & user media (`public/`) appear where.
+  2. **Beat-by-Beat Visual Script Table**: `Time | Beat & Audio Cue | Shot Scale & Layout Architecture | Concrete Visual Action & Camera Move | Distilled On-Screen Copy | Physical Transition Out`.
+  3. **Anti-PPT Pre-Check**: Confirm long voiceover segments are split into 2.5–4.5s sub-beats, no consecutive beats repeat the same layout, and all readable text fits inside `safeAreaBox` (`x: 124–929` on 9:16).
+- **Do NOT stop or wait for user approval**: Proceed immediately to Step 3 in the same uninterrupted run (unless the user explicitly asked to review the storyboard first).
+
+### Step 3: Build the Continuous World (`src/*.tsx`)
 - Copy `dfm-remotion.js`, `dfm-time.js`, `dfm-motion.js`, `dfm-remotion.d.ts`, and `dfm-craft.css` from `<DFM_ROOT>/runtime/` into `src/dfm/` (do not settle for bare `dfm-time.js` alone).
 - Match real tactile textures to your ground polarity: copy 1–2 files from the local texture catalog above into `public/textures/` and mount via `<Img src={staticFile("textures/...")} style={textureOverlayStyle({ ground: "dark" | "light" })} data-bleed="true" />` at clearly visible tactility (never `< 0.14` opacity), or stage user media from `public/`.
 - Load curated Google Fonts via `@remotion/google-fonts/*` (call `loadFont()` at module top level) or `@font-face`.
-- Vary framing scale, spatial geometry, and typographic placement dramatically across beats (never lock every beat into the same fixed top-title + center-box + bottom-caption slots).
+- Faithfully execute `storyboard.md`: vary framing scale, spatial geometry, and typographic placement dramatically across beats (never lock every beat into the same fixed top-title + center-box + bottom-caption slots).
 - Drive 100% of motion from `useCurrentFrame()` (`t = frameToTime(frame, fps)`); zero CSS `transition` / `animation` / Tailwind `animate-*`.
 
-### Step 3: Mount Audio Cleanly (`<Audio>`)
+### Step 4: Mount Audio Cleanly (`<Audio>`)
 - Mount a continuous low-gain music/ambient bed spanning the full timeline (`volume={0.14}` under voiceover, `0.32` for music-only intros) and frame-synced `<Sequence from={...}><Audio src={staticFile("...")} volume={0.45} /></Sequence>` SFX.
 - Verify every `staticFile("...")` asset exists in `public/`, and keep voiceover `playbackRate` at `1`.
 
-### Step 4: Sharp Review-Board QA Gate, Polish Pass & Render
+### Step 5: Sharp Review-Board QA Gate, Polish Pass & Render
 1. Run `node "<DFM_ROOT>/cli/dfm.mjs" check .` (~2–10s; cached re-runs ~2–4s; or pass `--serve-url http://localhost:3000` if Studio is already running).
 2. Inspect **every** `dfm-out/review-board*.png` page with your vision tool alongside the Q1–Q16 report.
 3. Fix every `BLOCKER` and `FIX`, polish the weakest 1–2 beats, re-check with `node "<DFM_ROOT>/cli/dfm.mjs" snap . <t1,t2>` and `dfm check .` until `BLOCKER=0` and `FIX=0`.

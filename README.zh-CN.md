@@ -14,7 +14,7 @@
 
 ```mermaid
 flowchart LR
-  S1["1. 提取色彩脚本\n(dfm palette)"] --> S2["2. 撰写导演简报\n(brief.json)"]
+  S1["1. 提取色彩脚本\n(dfm palette)"] --> S2["2. 简报与画面分镜\n(brief.json + storyboard.md)"]
   S2 --> S3["3. 连续空间与光学\n(scene.html + optics)"]
   S3 --> S4["4. 1 板审片与质检\n(dfm check)"]
   S4 --> S5["5. 1-2s 局部快查\n(dfm snap)"]
@@ -26,12 +26,12 @@ flowchart LR
 
 ![OKLCH 色彩脚本提取器](./docs/images/01-palette-extractor.png)
 
-### 第 2 步 · 撰写零模板导演简报（`brief.json`）
-写代码前先在 `brief.json` 定清整部片子的导演骨架：
+### 第 2 步 · 导演简报与画面分镜脚本（`brief.json` + `storyboard.md`，写完直出不打断）
+写第一行画面代码前，AI 先锁定 `brief.json` 并立即产出逐拍画面分镜脚本 **`storyboard.md`**，写完直接进入制作（**不中途停下打断询问用户**）：
 - **核心概念反义张力**（例如：*封闭轿厢 ↔ 视觉延伸*、*嘈杂通知 ↔ 静谧专注*）
 - **空间舞台架构**（`continuous-world-camera` 连续世界摄影机 / `hero-morph` 主体连续变形 / `portal-match-cut` 穿屏推拉 / `kinetic-typography` / `tactile-collage`）
 - **OKLCH 色彩脚本 + Google Fonts 字体选角**（`spec/fonts.json`）
-- **逐拍具体物理衔接（`transitionOut`）**——写清上一幕哪个具体元素如何衔接进下一幕，从源头杜绝“空白淡入淡出”幻灯片。
+- **逐拍画面分镜脚本（`storyboard.md`）**——写清贯穿全片的视觉主线、每拍景别与构图架构、具体画面动作与运镜、精炼银幕文案、材质/素材落点及具体物理衔接（`transitionOut`），从源头杜绝“盲写代码变 PPT”。
 
 ### 第 3 步 · 连续空间搭建、物理动效与电影光学（`scene.html` + `runtime/`）
 所有节拍共存于**同一个连续空间舞台**（由 `runtime/dfm-motion.js` 的 `createWorldCamera()` 驱动飞行，或由同一画布上的持续变形主体驱动，绝不用 `display: none` 切页）。

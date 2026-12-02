@@ -7,7 +7,7 @@ description: >-
   HyperFrames contract & zero-crash QA, and deterministic audio discipline.
 ---
 
-# dfm-kit v1.0 (HyperFrames) — Style-Agnostic Design-for-Motion Director System
+# dfm-kit v1.1 (HyperFrames) — Style-Agnostic Design-for-Motion Director System
 
 Local toolkit root: `<DFM_ROOT>` (invoked directly via Node CLI; zero npm dependencies).
 
@@ -15,13 +15,14 @@ Local toolkit root: `<DFM_ROOT>` (invoked directly via Node CLI; zero npm depend
 > 1. **Craft quality is non-negotiable**: Speed comes from the zero-wait CLI toolchain (inlined APIs, sharp paginated review boards, 1–2s `dfm snap`) — never from skipping fonts, ignoring real textures/assets, or building flat sideways carousels.
 > 2. **Start immediately — do not browse CLI source code**: All CLI commands, verified runtime signatures, curated fonts, and available local textures are inlined below.
 > 3. **Voiceover-First & User Asset Inventory**: If the film has spoken narration, generate/measure voiceover **first** and set the root `data-duration` to match its real duration (never stretch audio via `data-playback-rate`). Inspect existing media in `assets/` upfront.
-> 4. **Honor HyperFrames's Render Contract 100%**:
+> 4. **Storyboard-First, Autonomous Execution (Zero Pause)**: Before writing any composition HTML/JS on multi-beat films (≥3 beats), ALWAYS write a concise beat-by-beat visual storyboard script to **`storyboard.md`** (continuous spatial world, shot scale, camera choreography, distilled on-screen copy, and physical transition per beat), then **immediately proceed to build and finish the film without stopping to ask the user for confirmation** (only pause if the user explicitly asked to review the storyboard first).
+> 5. **Honor HyperFrames's Render Contract 100%**:
 >    - Root `index.html`: `<div id="root" data-composition-id="main" data-start="0" data-width="..." data-height="..." data-duration="...">` directly inside `<body>` (never wrapped in `<template>`).
 >    - Sub-compositions (`compositions/*.html` via `data-composition-src`): put ALL `<style>`, markup, and `<script>` **inside `<template>`** (HyperFrames discards `<head>` on mount!). Match host and inner `data-composition-id`.
 >    - Register one **paused** timeline per composition at `window.__timelines["<composition-id>"]` (via `gsap.timeline({ paused: true })` or `createDfmTimeline`). Never call `.play()`, `Date.now()`, `performance.now()`, `Math.random()`, or `requestAnimationFrame`.
 >    - Never tween `display`, `visibility`, or `autoAlpha` on a `.clip` element — animate a child instead.
 >    - Every `<audio>` **must** have an `id` (id-less `<audio>` renders silent); never add `crossorigin` on `<audio>`/`<video>`; always use relative `assets/...` paths (no leading `/`).
-> 5. **Hard Delivery Gate + Polish Pass**: Run `dfm check .` (plus `npx hyperframes check --json` when HyperFrames CLI is present) and inspect **every** `dfm-out/review-board*.png` page (≤6 beats/page). Fix every `BLOCKER` and `FIX`, polish the weakest 1–2 beats, and re-verify until `BLOCKER=0` and `FIX=0`.
+> 6. **Hard Delivery Gate + Polish Pass**: Run `dfm check .` (plus `npx hyperframes check --json` when HyperFrames CLI is present) and inspect **every** `dfm-out/review-board*.png` page (≤6 beats/page). Fix every `BLOCKER` and `FIX`, polish the weakest 1–2 beats, and re-verify until `BLOCKER=0` and `FIX=0`.
 
 ---
 
@@ -92,21 +93,28 @@ Copy `dfm-hyperframes.js`, `dfm-time.js`, `dfm-motion.js`, `dfm-lens.js`, and `d
 
 ---
 
-## 4. Standard 4-Step HyperFrames Production Loop
+## 4. Standard 5-Step HyperFrames Production Loop (Storyboard-First, Autonomous Execution)
 
 ### Step 1: Lock Audio Timing + Write Director Brief (`brief.json`)
 - If narrated, measure the real voiceover duration first and set root `data-duration` to match.
 - Write `brief.json` at the project root declaring `title`, `format: { width, height, aspect, fps, safePreset }`, `hyperframes: { entry: "index.html", compositionId: "main" }`, `concept`, `visualWorld`, `colorScript`, and `shots: [{ id, role, shotType, focalPoint, energy, start, duration, heroAt, transitionOut }]` — choreograph a real numeric `energy` arc (10–100, span ≥ 20). Set `"silent": true` only if explicitly requested.
 
-### Step 2: Build the Composition (`index.html` + optional `compositions/*.html`)
+### Step 2: Write Visual Storyboard Script (`storyboard.md`) — Then Build Immediately (Zero Pause)
+- Before writing `index.html` or `compositions/*.html`, write **`storyboard.md`** in the project root (verified by Q1 on ≥3-beat films):
+  1. **Continuous World & Asset Plan**: 2–3 lines locking the shared 3D stage / sub-composition structure, ground polarity arc, and real textures (`assets/textures/`) + user media (`assets/`).
+  2. **Beat-by-Beat Visual Script Table**: `Time | Beat & Audio Cue | Shot Scale & Layout Architecture | Concrete Visual Action & Camera Move | Distilled On-Screen Copy | Physical Transition Out`.
+  3. **Anti-PPT Pre-Check**: Confirm long narration segments are split into 2.5–4.5s sub-beats, no consecutive beats repeat the same layout, and all readable text fits inside `safeAreaInsets` (`x: 124–929` on 9:16).
+- **Do NOT stop or wait for user approval**: Proceed immediately to Step 3 in the same uninterrupted run (unless the user explicitly asked to review the storyboard first).
+
+### Step 3: Build the Composition (`index.html` + optional `compositions/*.html`)
 - Copy `dfm-hyperframes.js`, `dfm-time.js`, `dfm-motion.js`, `dfm-lens.js`, `dfm-craft.css` into `assets/dfm/`.
 - Copy 1–2 ground-matched real scan textures into `assets/textures/` at clearly visible opacity (`0.16–0.45`).
-- Register paused timelines on `window.__timelines["<composition-id>"]`; keep sub-composition styles & scripts inside `<template>`.
+- Faithfully execute `storyboard.md`; register paused timelines on `window.__timelines["<composition-id>"]`; keep sub-composition styles & scripts inside `<template>`.
 
-### Step 3: Mount Audio Cleanly (`<audio id="...">`)
+### Step 4: Mount Audio Cleanly (`<audio id="...">`)
 - Mount a continuous low-gain music bed (`<audio id="bgm" src="assets/..." data-start="0" data-duration="..." data-volume="0.16"></audio>`) and synced SFX (`<audio id="sfx-1" ...>`). Every `<audio>` must carry a unique `id`, zero `crossorigin`, and relative `assets/...` paths. When mixing music under voiceover, carve the bed (`data-fx-carve` / HyperFrames audio workflow).
 
-### Step 4: Sharp Review-Board QA Gate, Polish Pass & Delivery
+### Step 5: Sharp Review-Board QA Gate, Polish Pass & Delivery
 1. Run `node "<DFM_ROOT>/cli/dfm.mjs" check .` (~2–6s) AND `npx hyperframes check --json` (if installed).
 2. Inspect **every** `dfm-out/review-board*.png` page with your vision tool alongside the Q1–Q16 report.
 3. Fix every `BLOCKER` and `FIX`, polish the weakest 1–2 beats, re-verify via `dfm snap . <t1,t2>` and `dfm check .` until `BLOCKER=0` and `FIX=0`.

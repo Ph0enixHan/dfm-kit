@@ -7,17 +7,18 @@ description: >-
   paginated sharp review boards with zero-crash QA, and native sound design.
 ---
 
-# dfm-kit v1.0 — Style-Agnostic Design-for-Motion Director System
+# dfm-kit v1.1 — Style-Agnostic Design-for-Motion Director System
 
 Local toolkit root: `<DFM_ROOT>` (invoked directly via Node CLI; zero npm dependencies).
 
 > **Director's Craft & Speed Contract (Fast Toolchain — Zero Quality Shortcuts)**
 > 1. **Craft quality is non-negotiable**: Speed comes from the zero-wait toolchain (inlined APIs, sharp paginated review boards, 1–2s `dfm snap`, no `dfm preview` in Studio) — never from skipping fonts, ignoring real textures/assets, or repeating one template across beats.
 > 2. **Start immediately — do not browse CLI source code**: All CLI commands, verified runtime signatures, curated Google Fonts, and available local textures are inlined below. Do **not** inspect `cli/` source files or unrelated directories.
-> 3. **Voiceover-First & User Asset Inventory**: If the video has spoken narration, generate TTS **first** to lock real timestamps and build `brief.json` & `scene.html` to them in one pass. Also inspect the user's attachments and OpenFilm media (`openfilm get my-media --kind image|video|audio`) up front — tell color references (extract with `dfm palette`) apart from visual/audio assets that should appear in the film.
-> 4. **Continuous spatial world — zero single-template loops**: Build ONE shared `#world` flown by `createWorldCamera` (or one persistent morphing stage) with genuinely distinct per-beat visual metaphors, scales, and compositions — at least 4 distinct visual architectures across a multi-beat film; never repeat one 2-line template for every beat.
-> 5. **Hard Delivery Gate + Polish Pass**: Run `dfm check` and inspect **every** `dfm-out/review-board*.png` page (auto-paginated at ≤6 beats per page so every frame stays crisp). Resolve all `BLOCKER` and `FIX` items, polish the weakest 1–2 beats, and re-verify with `dfm snap` / `dfm check` until `BLOCKER=0` and `FIX=0` before delivery.
-> 6. **Never run `dfm preview` inside OpenFilm Studio**: Studio provides native real-time playback. If your working directory is already inside `OpenFilm/Projects/`, skip `to-openfilm` as well.
+> 3. **Voiceover-First & User Asset Inventory**: If the video has spoken narration, generate TTS **first** to lock real timestamps and build `brief.json`, `storyboard.md` & `scene.html` to them in one pass. Also inspect the user's attachments and OpenFilm media (`openfilm get my-media --kind image|video|audio`) up front — tell color references (extract with `dfm palette`) apart from visual/audio assets that should appear in the film.
+> 4. **Storyboard-First, Autonomous Execution (Zero Pause)**: Before writing any `scene.html` code on multi-beat films (≥3 beats), ALWAYS write a concrete beat-by-beat visual storyboard script to **`storyboard.md`** (continuous visual world, shot scale, camera choreography, distilled on-screen copy, and physical transition per beat), then **immediately proceed to build and finish the film without stopping to ask the user for confirmation** (only pause if the user explicitly asked to review the storyboard first).
+> 5. **Continuous spatial world — zero single-template loops**: Build ONE shared `#world` flown by `createWorldCamera` (or one persistent morphing stage) with genuinely distinct per-beat visual metaphors, scales, and compositions — at least 4 distinct visual architectures across a multi-beat film; never repeat one 2-line template for every beat.
+> 6. **Hard Delivery Gate + Polish Pass**: Run `dfm check` and inspect **every** `dfm-out/review-board*.png` page (auto-paginated at ≤6 beats per page so every frame stays crisp). Resolve all `BLOCKER` and `FIX` items, polish the weakest 1–2 beats, and re-verify with `dfm snap` / `dfm check` until `BLOCKER=0` and `FIX=0` before delivery.
+> 7. **Never run `dfm preview` inside OpenFilm Studio**: Studio provides native real-time playback. If your working directory is already inside `OpenFilm/Projects/`, skip `to-openfilm` as well.
 
 ---
 
@@ -113,17 +114,24 @@ Copy only what you need into the project directory & import via `./`:
 
 ---
 
-## 4. Standard 4-Step Production Loop (Audio-First, Asset-Aware, Zero Rework)
+## 4. Standard 5-Step Production Loop (Audio-First, Storyboard-First, Autonomous Execution)
 
-### Step 1: Lock Real Audio Timing + Inventory User Assets + Write Concise Director Brief (`brief.json`)
+### Step 1: Lock Real Audio Timing + Inventory User Assets + Write Director Brief (`brief.json`)
 - **If the film has spoken narration / voiceover**: Generate the voiceover **first** (`openfilm get tts` or user audio), read its real duration and caption timestamps, and lock `brief.json`'s total duration and beat timestamps (`start` / `duration`) directly to the real voiceover (`speed` stays `1.0` — never stretch/compress narration with `speed="0.77"`).
 - **Inventory the user's materials**: List attachments in the project (`.film/attachments`) and run `openfilm get my-media --kind image` / `--kind video` / `--kind audio`. Decide which are palette references (-> `dfm palette`) and which should be featured in the film.
 - Write `brief.json` declaring `title`, `format: { width, height, aspect, fps }`, `concept: { oneLineTreatment, emotion, tensionPair }`, `visualWorld: { medium, spatialArchitecture, continuityMethod }`, `colorScript: { harmony, roles, colorArc }`, and `shots: [{ id, file, role, shotType, focalPoint, energy, start, duration, heroAt, transitionOut }]` — choreograph a real numeric `energy` arc (10–100, span ≥ 20 across multi-beat films; Q3 flags flat energy curves). (Only set `"silent": true` if the user explicitly requested a silent piece.)
 
-### Step 2: Build the Continuous World (`scene.html` + `film.html`)
-Build a single deterministic `scene.html` using `createWorldCamera` / persistent spatial stage (copy needed `./dfm-motion.js`, `./dfm-time.js`, `./dfm-lens.js`, `./dfm-craft.css` locally). Load the cast Google Fonts explicitly and `await document.fonts.ready`; copy 1–2 ground-matched real textures from the local catalog into `assets/` at clearly visible tactility (opacity `0.16–0.45`, never invisible `<0.10`) or stage user media when fitting; give every beat a distinct composition (never lock every beat to the same fixed top/bottom text slots) and a visible first frame.
+### Step 2: Write Visual Storyboard Script (`storyboard.md`) — Then Build Immediately (Zero Pause)
+- Before writing any HTML/CSS/JS scene code, write **`storyboard.md`** in the project root (verified by Q1 on ≥3-beat films):
+  1. **Continuous World & Asset Plan**: 2–3 lines locking the unified spatial stage / evolving hero subject, ground polarity arc, and which real textures (`textures/`) & user media (`assets/`) appear where.
+  2. **Beat-by-Beat Visual Script Table**: `Time | Beat & Audio Cue | Shot Scale & Layout Architecture | Concrete Visual Action & Camera Move | Distilled On-Screen Copy (1–2 short phrases, never verbatim VTT lines) | Physical Transition Out`.
+  3. **Anti-PPT Pre-Check**: Confirm every long voiceover paragraph is split into 2.5–4.5s sub-beats, no two consecutive beats repeat the same composition, and every beat stays inside balanced safe margins (`x: 124–929` on 9:16).
+- **Do NOT stop or wait for user approval**: As soon as `storyboard.md` is saved, proceed directly into Step 3 in the same uninterrupted run (unless the user explicitly requested a review-before-build checkpoint).
 
-### Step 3: Mandatory Default Sound Design & Continuous Bed (`film.html`)
+### Step 3: Build the Continuous World (`scene.html` + `film.html`)
+Build a single deterministic `scene.html` faithfully executing `storyboard.md` using `createWorldCamera` / persistent spatial stage (copy needed `./dfm-motion.js`, `./dfm-time.js`, `./dfm-lens.js`, `./dfm-craft.css` locally). Load the cast Google Fonts explicitly and `await document.fonts.ready`; copy 1–2 ground-matched real textures from the local catalog into `assets/` at clearly visible tactility (opacity `0.16–0.45`, never invisible `<0.10`) or stage user media when fitting; give every beat a distinct composition (never lock every beat to the same fixed top/bottom text slots) and a visible first frame.
+
+### Step 4: Mandatory Default Sound Design, Continuous Bed & Caption Calibration (`film.html`)
 **Do NOT skip sound even when the user does not mention audio.** Every video needs a continuous sound bed plus frame-synced SFX unless the user explicitly requested silence (free local CC0 library first — zero credits):
 1. **Call OpenFilm CLI** (`openfilm`; on Windows if not on PATH, fall back to `node "$env:LOCALAPPDATA\Programs\OpenFilm\resources\app.asar.unpacked\node_modules\openfilm\bin\openfilm.mjs"`):
    - Check user media first: `openfilm get my-media --kind audio --prompt "<keywords>"`
@@ -137,8 +145,8 @@ Build a single deterministic `scene.html` using `createWorldCamera` / persistent
    - **Natural voiceover speed**: Keep narration at `speed="1"` (omit `speed`); never time-stretch narration to cover mismatched picture length.
    - **Calibrate native `.vtt` caption position**: Whenever `film.html` mounts `<track kind="captions" src="captions/...vtt">`, update its `REGION` block (`width:74%`, `viewportanchor:48.5%,76%` for 9:16 `social-strict`; `width:84%`, `viewportanchor:50%,88%` for 16:9 `clean`) so subtitles sit above mobile HUD / player controls instead of OpenFilm's default `94%`.
 
-### Step 4: Sharp Review-Board QA Gate, Polish Pass & Delivery
-1. Run `node "<DFM_ROOT>/cli/dfm.mjs" check .` (~2–8s). Long films are paginated into `dfm-out/review-board-1.png`, `-2.png`, … (≤6 beats per page) so every frame stays readable. Q10 also flags layout-template repetition; Q11 checks for slide-switcher DOM traps & sluggish holds; Q16 verifies `window.film.frame(t)`, 0.25s full-timeline crash-free execution, non-blank opening frames, and mounted `<audio>` tracks.
+### Step 5: Sharp Review-Board QA Gate, Polish Pass & Delivery
+1. Run `node "<DFM_ROOT>/cli/dfm.mjs" check .` (~2–8s). Long films are paginated into `dfm-out/review-board-1.png`, `-2.png`, … (≤6 beats per page) so every frame stays readable. Q1 verifies `brief.json` + `storyboard.md`; Q10 flags layout-template repetition; Q11 checks for slide-switcher DOM traps & sluggish holds; Q15 guards balanced safe margins & `.vtt` caption height; Q16 verifies `window.film.frame(t)`, 0.25s full-timeline crash-free execution, non-blank opening frames, and mounted `<audio>` tracks.
 2. Inspect **every** `dfm-out/review-board*.png` page with your vision tool alongside the Q1–Q16 report.
 3. Fix every `BLOCKER` and `FIX` item, then **polish the weakest 1–2 beats** (hierarchy, spacing, contrast, motion) — verify localized visual fixes in 1–2s with `node "<DFM_ROOT>/cli/dfm.mjs" snap scene.html <t1,t2>`, and re-run `check` until `BLOCKER=0` and `FIX=0`.
 4. **(External authoring only)**: Run `node "<DFM_ROOT>/cli/dfm.mjs" to-openfilm <projectDir> <draftName>`. If already inside `OpenFilm/Projects/`, deliver directly for real-time playback in Studio.

@@ -837,7 +837,22 @@ export function runAudit(projectDir, { engine = null } = {}) {
           status = "Blocker";
           notes.push("Missing brief.json (declare concept, format, colorScript, and beat plan)");
         } else {
-          notes.push(`${brief.format?.width}x${brief.format?.height} (${brief.format?.aspect}), ${brief.shots?.length || 0} beats`);
+          const shotCount = brief.shots?.length || 0;
+          const sbPath = ["storyboard.md", "STORYBOARD.md"]
+            .map((n) => path.join(absProject, n))
+            .find((p) => fs.existsSync(p));
+          const sbText = sbPath ? fs.readFileSync(sbPath, "utf8").trim() : "";
+          const hasValidStoryboard = sbText.length >= 200;
+          if (shotCount >= 3 && !hasValidStoryboard) {
+            status = "Fix";
+            notes.push(
+              `${brief.format?.width}x${brief.format?.height} (${brief.format?.aspect}), ${shotCount} beats — missing storyboard.md (write a concise beat-by-beat visual storyboard script before authoring scenes, then proceed directly to production without pausing for approval)`
+            );
+          } else {
+            notes.push(
+              `${brief.format?.width}x${brief.format?.height} (${brief.format?.aspect}), ${shotCount} beats${hasValidStoryboard ? ", storyboard.md verified" : ""}`
+            );
+          }
         }
         break;
       }

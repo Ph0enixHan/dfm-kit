@@ -14,7 +14,7 @@
 
 ```mermaid
 flowchart LR
-  S1["1. Color Script\n(dfm palette)"] --> S2["2. Director Brief\n(brief.json)"]
+  S1["1. Color Script\n(dfm palette)"] --> S2["2. Brief & Storyboard\n(brief.json + storyboard.md)"]
   S2 --> S3["3. Continuous World\n(scene.html + optics)"]
   S3 --> S4["4. 1-Board QA Gate\n(dfm check)"]
   S4 --> S5["5. Fast Polish\n(dfm snap)"]
@@ -27,12 +27,12 @@ Drop **any reference color card, poster, or film still** and run `node cli/dfm.m
 
 ![OKLCH Color Script Extractor](./docs/images/01-palette-extractor.png)
 
-### Step 2 · Style-Free Director Brief (`brief.json`)
-Before writing HTML, the agent commits to a concise `brief.json` declaring:
+### Step 2 · Director Brief & Autonomous Visual Storyboard (`brief.json` + `storyboard.md`)
+Before writing a single line of scene code, the agent commits to `brief.json` and immediately writes a beat-by-beat visual storyboard script (`storyboard.md`), then proceeds straight into production with **zero approval pauses**:
 - **Concept Tension Pair** (e.g., *Enclosed Cabin <-> Expanded Field of View*, *Competing Demands <-> Uninterrupted Thought*)
 - **Spatial Architecture** (`continuous-world-camera`, `hero-morph`, `portal-match-cut`, `kinetic-typography`, or `tactile-collage`)
 - **OKLCH Color Script & Curated Google Fonts Casting** (`spec/fonts.json`)
-- **Concrete Per-Beat Physical Transitions (`transitionOut`)** — specifying how each beat physically leads into the next instead of fading to blank slides.
+- **Beat-by-Beat Visual Storyboard (`storyboard.md`)** — locks the continuous visual thread, per-beat shot scale, concrete camera action, distilled on-screen copy, real texture/asset placement, and physical `transitionOut` before coding, eliminating "fade-to-blank slide" drift from the source.
 
 ### Step 3 · Continuous-World Staging & Cinema Optics (`scene.html` + `runtime/`)
 All beats live inside **one continuous spatial world** (driven by `createWorldCamera()` in `runtime/dfm-motion.js` or a persistent morphing canvas — never isolated `display: none` slide boxes).
